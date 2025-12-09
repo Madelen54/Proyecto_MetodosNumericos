@@ -1,0 +1,51 @@
+.contener 
+{ 
+    padding: 5px; 
+    background-color: #e0f7fa; /* Celeste muy claro */
+    display: grid; 
+    grid-template-columns: 3fr 1fr 1fr; 
+    grid-template-areas:
+        "header header header" 
+        "nav nav nav" 
+        "contenido ads ads" 
+        "fooder fooder fooder";                   
+} 
+
+/* HEADER – azul fuerte */
+.contener .header 
+{ 
+    background-color: #0066cc; /* Azul intenso */
+    grid-area: header; 
+    color: white;
+    border-radius: 15px;
+} 
+
+/* NAV – blanco limpio */
+.contener .nav 
+{ 
+    background-color: #ffffff; 
+    grid-area: nav; 
+} 
+
+/* ADS – verde claro */
+.contener .ads 
+{ 
+    background-color: #d0f8ce; /* Verde claro suave */
+    grid-area: ads;
+    border-radius: 15px; 
+} 
+
+/* CONTENIDO – celeste suave */
+.contener .contenido 
+{ 
+    background-color: #b3e5fc; /* Celeste */
+    grid-area: contenido; 
+} 
+
+/* FOOTER – verde azulado oscuro */
+.contener .fooder 
+{ 
+    background-color: #00897b; /* Verde azulado */
+    grid-area: fooder;
+    color: white;
+} 

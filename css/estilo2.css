@@ -1,0 +1,74 @@
+.contener {
+    padding: 5px;
+    background-color: #e6f7ff; /* Celeste muy claro */
+    display: grid;
+    grid-template-columns: 3fr 1fr;
+    grid-template-areas:"header header"
+                         "nav nav"
+                         "contenido ads"
+                         "fooder fooder";
+}
+
+.contener .header {
+    background-color: #0277bd; /* Azul fuerte */
+    grid-area: header;
+    border-radius: 15px;
+    color: white;
+    padding: 10px;
+}
+
+.contener .nav {
+    background-color: #ffffff;
+    grid-area: nav;
+}
+
+.contener .ads {
+    background-color: #ccffec; /* Verde agua muy claro */
+    grid-area: ads;
+    border-radius: 15px;
+    padding: 5px;
+}
+
+.contener .contenido {
+    background-color: #81d4fa; /* Celeste brillante */
+    grid-area: contenido;
+    padding: 20px;
+}
+
+/* TABLA */
+#resultsTableContainer {
+    margin-top: 20px;
+    background-color: white;
+    border-radius: 8px;
+    overflow-x: auto;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+
+#resultsTableContainer table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 10px;
+}
+
+#resultsTableContainer th,
+#resultsTableContainer td {
+    border: 1px solid #cce7f5; /* Borde celeste claro */
+    padding: 8px;
+    text-align: left;
+    background-color: white;
+}
+
+#resultsTableContainer th {
+    background-color: #e1f5fe; /* Celeste muy suave */
+    font-weight: bold;
+    color: #01579b; /* Azul oscuro */
+}
+
+#resultsTableContainer tr:nth-child(even) {
+    background-color: #f3fbff; /* Celeste casi blanco */
+}
+
+/* RESULTADO FINAL */
+#resultado {
+    background-color: white;
+    border: 2px solid #0288d1; /* Azul */

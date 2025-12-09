@@ -1,0 +1,70 @@
+.contener {
+    padding: 5px;
+    background-color: #e6f7ff; /* Celeste MUY claro */
+    display: grid;
+    grid-template-columns: 3fr 1fr;
+    grid-template-areas:"header header"
+                         "nav nav"
+                         "contenido ads"
+                         "fooder fooder";
+}
+
+/* HEADER — Azul intenso */
+.contener .header {
+    background-color: #1565c0; /* Azul fuerte */
+    grid-area: header;
+    border-radius: 15px;
+    color: white;
+    padding: 10px;
+}
+
+/* NAV — Blanco */
+.contener .nav {
+    background-color: white;
+    grid-area: nav;
+}
+
+/* ADS — Verde claro */
+.contener .ads {
+    background-color: #ccffe6; /* Verde agua suave */
+    grid-area: ads;
+    border-radius: 15px;
+    padding: 5px;
+}
+
+/* CONTENIDO — Celeste vibrante */
+.contener .contenido {
+    background-color: #81d4fa; /* Celeste brillante */
+    grid-area: contenido;
+    padding: 20px;
+}
+
+/* CAJAS DE PROBLEMAS */
+.contenido .problem-statement-box  {
+    background-color: #e8f5e9; /* Verde muy claro */
+    border: 1px solid #80cbc4; /* Verde medio */
+}
+
+.contenido .problem-statement-box .math-equation {
+    background-color: #f1f8ff; /* Celeste muy suave */
+    border: 1px solid #90caf9; /* Celeste medio */
+}
+
+/* TABLA */
+#resultsTableContainer {
+    margin-top: 20px;
+    background-color: white;
+    border-radius: 8px;
+    overflow-x: auto;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+
+#resultsTableContainer table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 10px;
+}
+
+#resultsTableContainer th,
+#resultsTableContainer td {
+    border:

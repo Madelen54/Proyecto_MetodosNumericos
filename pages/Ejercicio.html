@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <title>EJERCICIO1: Ley de Enfriamiento de Newton</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="../css/mate.css">
+    <!-- MATHJAX SCRIPT PARA RENDEREAR ECUACIONES LATEX -->
+    <script type="text/javascript" id="MathJax-script" async
+        src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js">
+    </script>
+    <script>
+        // Configuración opcional de MathJax (para usar $...$ para ecuaciones inline)
+        MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']]
+            }
+        };
+    </script>
+</head>
+
+<body>
+    <div class="contener">
+        <div class="header">
+            <center>
+                <h1> Ley de Enfriamiento de Newton</h1>
+            </center>
+        </div>
+
+        <div class="nav">
+            <center>
+                <nav class="navbar navbar-expand-lg navbar-light bg-light">
+                    <div class="container-fluid">
+                        <a class="navbar-brand" href="../index.html">Inicio</a>
+                        <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+                            data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false"
+                            aria-label="Toggle navigation">
+                            <span class="navbar-toggler-icon"></span>
+                        </button>
+                        <div class="collapse navbar-collapse" id="navbarNav">
+                            <ul class="navbar-nav">
+                                <li class="nav-item">
+                                    <a class="nav-link" href="Ejercicio.html">Ejercicio1</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" href="Ejercicio2.html">Ejercicio2</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" href="Ejercicio3.html">Ejercicio3</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" href="Tablas.html">Tablas</a>
+                                </li>
+                                
+                                
+                            </ul>
+                        </div>
+                    </div>
+                </nav>
+            </center>
+        </div>
+
+        <div class="contenido">
+            <div class="problem-statement-box"> <!-- Nuevo div para el enunciado -->
+                <h2>Problema: Encontrar la constante de enfriamiento (k)</h2>
+                <p>Según la ley de enfriamiento de Newton, la temperatura $T(t)$ de un objeto en función del tiempo $t$ está dada por:</p>
+                <p class="math-equation">$$T(t)=T_{\text{amb}}+(T_0-T_{\text{amb}})e^{-kt}$$</p>
+                <p>Donde $T_0$ es la temperatura inicial, $T_{\text{amb}}$ es la temperatura ambiente, y $k$ es la constante de enfriamiento.</p>
+                <p>Para encontrar $k$, necesitamos resolver la ecuación $f(k)=0$ donde:</p>
+                <p class="math-equation">$$f(k) = T_{\text{amb}} + (T_0 - T_{\text{amb}})e^{-kt} - T_t = 0$$</p>
+            </div> <!-- Cierre del nuevo div -->
+            <form id="inputForm">
+                <label>Temperatura inicial ($T_0$ en °C): <input type="number" id="T0" value="90" required></label>
+                <p></p>
+                <label>Temperatura ambiente ($T_{\text{amb}}$ en °C): <input type="number" id="Ta" value="22" required></label>
+                <p></p>
+                <label>Temperatura después de tiempo $t$ ($T_t$ en °C): <input type="number" id="Tt" value="60" required></label>
+                <p></p>
+                <label>Tiempo transcurrido ($t$ en minutos/segundos): <input type="number" id="t" value="10" required></label>
+                <p></p>
+                <label>Tolerancia: <input type="number" step="any" id="tol" value="0.0005" required></label>
+                <p></p>
+                <!-- Initial guesses for methods that require them - Added for consistency, though not strictly in original problem statement -->
+                <label>Estimación inicial (k0 para Newton/Secante): <input type="number" id="k0_initial" value="0.05" required></label>
+                <p></p>
+                <label>Segundo punto inicial (k1 para Secante): <input type="number" id="k1_initial" value="0.1" required></label>
+            </form>
+
+            <button onclick="resolver('bisection')">Método de Bisección</button>
+            <button onclick="resolver('newton')">Método de Newton-Raphson</button>
+            <button onclick="resolver('secant')">Método de la Secante</button>
+            <button onclick="resolver('falsa')">Método de Falsa Posición</button>
+            <div id="resultsTableContainer"></div>
+            <div id="resultado" class="root-found"></div>
+        </div>
+
+        <div class="ads">
+            <canvas id="chart"></canvas>
+        </div>
+
+        <div class="fooder">
+            <center>
+                <p>&copy; 2025 Raíces de Ecuaciones</p>
+            </center>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
+        crossorigin="anonymous"></script>
+
+    <script>
+        // Global variable to hold the chart instance
+        let myChart;
+
+        function f(k, T0, Ta, Tt, t) {
+            // f(k) = Tamb + (T0 - Tamb) * e^(-kt) - Tt = 0
+            return Ta + (T0 - Ta) * Math.exp(-k * t) - Tt;
+        }
+
+        function f_prime(k, T0, Ta, t) {
+            // Derivada de f(k) con respecto a k
+            // f'(k) = -(T0 - Tamb) * t * e^(-kt)
+            return -(T0 - Ta) * t * Math.exp(-k * t);
+        }
+
+        // Function to initialize or update the chart
+        function updateChart(T0, Ta, Tt, t, foundK = null) {
+            const ctx = document.getElementById('chart').getContext('2d');
+
+            // Generate data points for the function f(k)
+            const labels = []; // k values
+            const dataPoints = []; // f(k) values
+
+            // Determine a reasonable range for k based on initial inputs
+            const kMin = 0.001;
+            const kMax = 0.5;
+            const step = (kMax - kMin) / 100;
+
+            for (let k = kMin; k <= kMax; k += step) {
+                labels.push(k.toFixed(4));
+                dataPoints.push(f(k, T0, Ta, Tt, t));
+            }
+
+            // Data for the root marker
+            let rootData = [];
+            if (foundK !== null) {
+                rootData = [{ x: foundK, y: f(foundK, T0, Ta, Tt, t) }];
+            }
+
+            if (myChart) {
+                myChart.data.labels = labels;
+                myChart.data.datasets[0].data = dataPoints;
+                myChart.data.datasets[1].data = rootData;
+                myChart.update();
+            } else {
+                myChart = new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: labels,
+                        datasets: [{
+                            label: 'f(k) = Ta + (T0 - Ta)e^(-kt) - Tt',
+                            data: dataPoints,
+                            borderColor: 'rgb(75, 192, 192)',
+                            backgroundColor: 'rgba(75, 192, 192, 0.2)',
+                            tension: 0.1,
+                            fill: false,
+                            pointRadius: 0
+                        },
+                        {
+                            label: 'Raíz Encontrada',
+                            data: rootData,
+                            borderColor: 'red',
+                            backgroundColor: 'red',
+                            type: 'scatter',
+                            pointRadius: 8,
+                            pointBackgroundColor: 'red',
+                            pointBorderColor: 'black',
+                            pointBorderWidth: 2,
+                            showLine: false
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            x: {
+                                type: 'linear',
+                                title: {
+                                    display: true,
+                                    text: 'k (Constante de enfriamiento)'
+                                }
+                            },
+                            y: {
+                                title: {
+                                    display: true,
+                                    text: 'f(k)'
+                                },
+                                beginAtZero: false
+                            }
+                        },
+                        plugins: {
+                            tooltip: {
+                                callbacks: {
+                                    title: function(context) {
+                                        return `k: ${context[0].label}`;
+                                    },
+                                    label: function(context) {
+                                        let label = context.dataset.label || '';
+                                        if (label) {
+                                            label += ': ';
+                                        }
+                                        if (context.parsed.y !== null) {
+                                            label += context.parsed.y.toExponential(4);
+                                        }
+                                        return label;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+        }
+
+        function resolver(metodo) {
+            const T0 = parseFloat(document.getElementById("T0").value);
+            const Ta = parseFloat(document.getElementById("Ta").value);
+            const Tt = parseFloat(document.getElementById("Tt").value);
+            const t = parseFloat(document.getElementById("t").value);
+            const tol = parseFloat(document.getElementById("tol").value);
+
+            const k0_initial = parseFloat(document.getElementById("k0_initial").value);
+            const k1_initial = parseFloat(document.getElementById("k1_initial").value);
+
+            let result = "";
+            let tableHtml = `
+                <table>
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>k</th>
+                            <th>f(k)</th>
+                            <th>f'(k)</th>
+                            <th>e</th>
+                            <th>tolerancia</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+            `;
+            let finalK = null;
+
+            document.getElementById("resultsTableContainer").innerHTML = "";
+            document.getElementById("resultado").innerText = "";
+
+            if (metodo === "bisection") {
+                let a = 0.001, b = 0.2, c = 0;
+                let initial_f_a = f(a, T0, Ta, Tt, t);
+                let initial_f_b = f(b, T0, Ta, Tt, t);
+
+                if (initial_f_a * initial_f_b >= 0) {
+                    alert("El método de bisección/falsa posición requiere que f(a) y f(b) tengan signos opuestos. Intente con un rango inicial como a=0.01, b=0.1.");
+                    document.getElementById("resultsTableContainer").innerHTML = "";
+                    document.getElementById("resultado").innerText = "Error: Intervalo inicial inválido para Bisección/Falsa Posición.";
+                    return;
+                }
+
+                for (let i = 0; i < 100; i++) {
+                    c = (a + b) / 2;
+                    const fc = f(c, T0, Ta, Tt, t);
+                    const error = Math.abs(fc);
+
+                    tableHtml += `
+                        <tr>
+                            <td>${i}</td>
+                            <td>${c.toFixed(7)}</td>
+                            <td>${fc.toExponential(3)}</td>
+                            <td>-</td>
+                            <td>${error.toExponential(3)}</td>
+                            <td>${tol.toFixed(7)}</td>
+                        </tr>
+                    `;
+
+                    if (error < tol) {
+                        finalK = c;
+                        break;
+                    }
+                    if (f(a, T0, Ta, Tt, t) * fc < 0) {
+                        b = c;
+                    } else {
+                        a = c;
+                    }
+                    if (i === 99) {
+                        console.warn("El método de bisección no convergió en 100 iteraciones.");
+                        finalK = c;
+                    }
+                }
+                result = `k ≈ ${finalK.toFixed(6)}`;
+
+            } else if (metodo === "newton") {
+                let k = k0_initial;
+                for (let i = 0; i < 100; i++) {
+                    let fk = f(k, T0, Ta, Tt, t);
+                    let fpk = f_prime(k, T0, Ta, t);
+                    let error = 0;
+
+                    if (Math.abs(fpk) < 1e-10) {
+                        result = "Derivada muy cercana a cero. El método de Newton-Raphson podría no converger.";
+                        break;
+                    }
+
+                    let k_new = k - fk / fpk;
+                    error = Math.abs(k_new - k);
+
+                    tableHtml += `
+                        <tr>
+                            <td>${i}</td>
+                            <td>${k.toFixed(7)}</td>
+                            <td>${fk.toExponential(3)}</td>
+                            <td>${fpk.toFixed(7)}</td>
+                            <td>${error.toExponential(3)}</td>
+                            <td>${tol.toFixed(7)}</td>
+                        </tr>
+                    `;
+
+                    if (error < tol) {
+                        finalK = k_new;
+                        break;
+                    }
+                    k = k_new;
+                    if (i === 99) {
+                        console.warn("El método de Newton-Raphson no convergió en 100 iteraciones.");
+                        finalK = k;
+                    }
+                }
+                result = `k ≈ ${finalK.toFixed(6)}`;
+
+            } else if (metodo === "secant") {
+                let k0 = k0_initial, k1 = k1_initial;
+                let error = 0;
+
+                for (let i = 0; i < 100; i++) {
+                    let fk0 = f(k0, T0, Ta, Tt, t);
+                    let fk1 = f(k1, T0, Ta, Tt, t);
+
+                    if (Math.abs(fk1 - fk0) < 1e-10) {
+                        result = "Valores f(k0) y f(k1) muy cercanos. El método de la secante podría no converger.";
+                        break;
+                    }
+
+                    let k_new = k1 - fk1 * (k1 - k0) / (fk1 - fk0);
+                    error = Math.abs(k_new - k1);
+
+                    tableHtml += `
+                        <tr>
+                            <td>${i}</td>
+                            <td>${k1.toFixed(7)}</td>
+                            <td>${fk1.toExponential(3)}</td>
+                            <td>-</td>
+                            <td>${error.toExponential(3)}</td>
+                            <td>${tol.toFixed(7)}</td>
+                        </tr>
+                    `;
+
+                    if (error < tol) {
+                        finalK = k_new;
+                        break;
+                    }
+                    k0 = k1;
+                    k1 = k_new;
+                    if (i === 99) {
+                        console.warn("El método de la secante no convergió en 100 iteraciones.");
+                        finalK = k1;
+                    }
+                }
+                result = `k ≈ ${finalK.toFixed(6)}`;
+
+            } else if (metodo === "falsa") {
+                let a = 0.001, b = 0.2;
+                let fa_val = f(a, T0, Ta, Tt, t); // Use 'fa_val' to avoid conflict with 'fa' variable in inner loop
+                let fb_val = f(b, T0, Ta, Tt, t);
+
+                if (fa_val * fb_val >= 0) {
+                    alert("El método de bisección/falsa posición requiere que f(a) y f(b) tengan signos opuestos. Intente con un rango inicial como a=0.01, b=0.1.");
+                    document.getElementById("resultsTableContainer").innerHTML = "";
+                    document.getElementById("resultado").innerText = "Error: Intervalo inicial inválido para Bisección/Falsa Posición.";
+                    return;
+                }
+
+                let c = 0;
+                for (let i = 0; i < 100; i++) {
+                    let fa = f(a, T0, Ta, Tt, t);
+                    let fb = f(b, T0, Ta, Tt, t);
+
+                    if (Math.abs(fb - fa) < 1e-10) {
+                        console.warn("Denominador muy pequeño en Falsa Posición. Posible estancamiento.");
+                        finalK = c;
+                        break;
+                    }
+                    c = b - fb * (b - a) / (fb - fa);
+                    const fc = f(c, T0, Ta, Tt, t);
+                    const error = Math.abs(fc);
+
+                    tableHtml += `
+                        <tr>
+                            <td>${i}</td>
+                            <td>${c.toFixed(7)}</td>
+                            <td>${fc.toExponential(3)}</td>
+                            <td>-</td>
+                            <td>${error.toExponential(3)}</td>
+                            <td>${tol.toFixed(7)}</td>
+                        </tr>
+                    `;
+
+                    if (error < tol) {
+                        finalK = c;
+                        break;
+                    }
+                    if (f(a, T0, Ta, Tt, t) * fc < 0) {
+                        b = c;
+                    } else {
+                        a = c;
+                    }
+                    if (i === 99) {
+                        console.warn("El método de falsa posición no convergió en 100 iteraciones.");
+                        finalK = c;
+                    }
+                }
+                result = `k ≈ ${finalK.toFixed(6)}`;
+            }
+
+            tableHtml += `
+                    </tbody>
+                </table>
+            `;
+
+            document.getElementById("resultsTableContainer").innerHTML = tableHtml;
+            if (finalK !== null) {
+                document.getElementById("resultado").innerText = `Raíz encontrada: ${result}`;
+            } else {
+                document.getElementById("resultado").innerText = `No se encontró una raíz dentro de la tolerancia. ${result}`;
+            }
+
+            updateChart(T0, Ta, Tt, t, finalK);
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const T0 = parseFloat(document.getElementById("T0").value);
+            const Ta = parseFloat(document.getElementById("Ta").value);
+            const Tt = parseFloat(document.getElementById("Tt").value);
+            const t = parseFloat(document.getElementById("t").value);
+            updateChart(T0, Ta, Tt, t);
+        });
+    </script>
+</body>
+
+</html>
+
+
+

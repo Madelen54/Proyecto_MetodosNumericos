@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="es"> <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta http-equiv="X-UA-Compatible" content="ie=edge" />
+    <link rel="stylesheet" href="css/estilo.css" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet"
+        integrity="sha384-1BmE4kWBq78iYhFldvKuhfTAU6auU8tT94WrHftjDbrCEXSU1oBoqyl2QvZ6jIW3" crossorigin="anonymous" />
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-ka7Sk0Gln4gmtz2MlQnikT1wXgYsOg+OMhuP+IlRH9sENBO0LRn5q+8nbTov4+1p"
+        crossorigin="anonymous"></script>
+    <title>Raíces de Ecuaciones Numéricos</title> <script type="text/javascript" id="MathJax-script" async
+        src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js">
+    </script>
+    <script>
+        MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']]
+            }
+        };
+    </script>
+</head>
+
+<body>
+    <div class="contener">
+        <div class="header">
+            <center>
+                <h1>Métodos Numéricos para Raíces de Ecuaciones</h1>
+            </center>
+        </div>
+        <div class="nav">
+            <center>
+                <nav class="navbar navbar-expand-lg navbar-light bg-light">
+                    <div class="container-fluid">
+                        <a class="navbar-brand" href="index.html">Inicio</a>
+                        <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+                            data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false"
+                            aria-label="Toggle navigation">
+                            <span class="navbar-toggler-icon"></span>
+                        </button>
+                        <div class="collapse navbar-collapse" id="navbarNav">
+                            <ul class="navbar-nav">
+                                <li class="nav-item">
+                                    <a class="nav-link active" aria-current="page" href="pages/Ejercicio.html">Ejercicio1</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" href="pages/Ejercicio2.html">Ejercicio2</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" href="pages/Ejercicio3.html">Ejercicio3</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" href="pages/Tablas.html">Tablas</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link disabled"></a>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </nav>
+            </center>
+        </div>
+        <div class="ads">
+    <div class="accordion accordion-flush" id="accordionFlushExample">
+        <div class="accordion-item">
+            <h2 class="accordion-header" id="flush-headingOne">
+                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                    data-bs-target="#flush-collapseOne" aria-expanded="false" aria-controls="flush-collapseOne">
+                    NOMBRE COMPLETO:
+                </button>
+            </h2>
+            <div id="flush-collapseOne" class="accordion-collapse collapse" aria-labelledby="flush-headingOne"
+                data-bs-parent="#accordionFlushExample">
+                <div class="accordion-body">Escarlet Madelen Zapana Quispe</div>
+            </div>
+        </div>
+
+        <div class="accordion-item">
+            <h2 class="accordion-header" id="flush-headingTwo"> <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                    data-bs-target="#flush-collapseTwo" aria-expanded="false" aria-controls="flush-collapseTwo"> Descripción del Proyecto:
+                </button>
+            </h2>
+            <div id="flush-collapseTwo" class="accordion-collapse collapse" aria-labelledby="flush-headingTwo" data-bs-parent="#accordionFlushExample">
+                <div class="accordion-body">Este proyecto es una colección de ejercicios resueltos utilizando diversos métodos numéricos para encontrar las raíces de ecuaciones. Cada ejercicio demuestra la aplicación de estos métodos a problemas específicos.</div>
+            </div>
+        </div>
+
+        <div class="accordion-item">
+            <h2 class="accordion-header" id="flush-headingThree"> <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                    data-bs-target="#flush-collapseThree" aria-expanded="false"
+                    aria-controls="flush-collapseThree">
+                    Conclusión General
+                </button>
+            </h2>
+            <div id="flush-collapseThree" class="accordion-collapse collapse"
+                aria-labelledby="flush-headingThree" data-bs-parent="#accordionFlushExample">
+                <div class="accordion-body">La elección del método numérico para encontrar las raíces de una ecuación depende de varios factores, como la naturaleza de la función, la disponibilidad de su derivada, la precisión requerida y las estimaciones iniciales.
+                    Los métodos de intervalo (Bisección, Falsa Posición) son robustos y garantizan la convergencia, aunque pueden ser lentos. Los métodos abiertos (Newton-Raphson, Secante) ofrecen una convergencia más rápida pero son más sensibles a la elección de los puntos iniciales y pueden no converger en ciertos escenarios. En la práctica, a menudo se combinan estos métodos para aprovechar sus fortalezas.</div>
+            </div>
+        </div>
+    </div>
+</div>
+        <div class="contenido">
+            <h2>Introducción a las Raíces de Ecuaciones</h2>
+            <p>En matemáticas, encontrar las raíces de una ecuación $f(x)=0$ significa determinar los valores de $x$ para los cuales la función $f(x)$ es igual a cero. Estos valores son también conocidos como los ceros de la función. En muchos casos, las raíces de una ecuación no pueden ser encontradas analíticamente (usando fórmulas exactas), por lo que se recurre a métodos numéricos.</p>
+            <p>Los métodos numéricos son algoritmos iterativos que generan una secuencia de aproximaciones que convergen hacia la raíz real de la ecuación, dentro de una tolerancia deseada.</p>
+
+            <h3>Métodos Numéricos Utilizados</h3>
+            <div class="accordion" id="methodsAccordion">
+                <div class="accordion-item">
+                    <h2 class="accordion-header" id="headingBisection">
+                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseBisection" aria-expanded="false" aria-controls="collapseBisection">
+                            Método de Bisección
+                        </button>
+                    </h2>
+                    <div id="collapseBisection" class="accordion-collapse collapse" aria-labelledby="headingBisection" data-bs-parent="#methodsAccordion">
+                        <div class="accordion-body">
+                            <p>El método de bisección es un método iterativo de intervalo que se basa en el Teorema del Valor Intermedio. Requiere un intervalo inicial $[a, b]$ donde $f(a)$ y $f(b)$ tienen signos opuestos (es decir, $f(a) \cdot f(b) < 0$), lo que garantiza la existencia de al menos una raíz dentro del intervalo.</p>
+                            <p>En cada iteración, el intervalo se reduce a la mitad. Se calcula el punto medio $c = (a+b)/2$, y se evalúa $f(c)$. Si $f(c)$ tiene el mismo signo que $f(a)$, la raíz está en $[c, b]$. Si tiene el mismo signo que $f(b)$, la raíz está en $[a, c]$. Este proceso se repite hasta que la longitud del intervalo o el valor de $|f(c)|$ sea menor que la tolerancia deseada.</p>
+                            <p>Es un método lento pero garantiza la convergencia si el intervalo inicial es válido.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="accordion-item">
+                    <h2 class="accordion-header" id="headingNewton">
+                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseNewton" aria-expanded="false" aria-controls="collapseNewton">
+                            Método de Newton-Raphson
+                        </button>
+                    </h2>
+                    <div id="collapseNewton" class="accordion-collapse collapse" aria-labelledby="headingNewton" data-bs-parent="#methodsAccordion">
+                        <div class="accordion-body">
+                            <p>El método de Newton-Raphson es un método de punto fijo abierto que requiere la derivada de la función, $f'(x)$. Partiendo de una estimación inicial $x_0$, las aproximaciones sucesivas se calculan mediante la fórmula:</p>
+                            <p class="math-equation">$$x_{i+1} = x_i - \frac{f(x_i)}{f'(x_i)}$$</p>
+                            <p>Este método es generalmente mucho más rápido que los métodos de intervalo (convergencia cuadrática), pero no siempre garantiza la convergencia. Puede fallar si la derivada es cero o muy pequeña cerca de la raíz, o si la estimación inicial está lejos de la raíz.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="accordion-item">
+                    <h2 class="accordion-header" id="headingSecant">
+                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseSecant" aria-expanded="false" aria-controls="collapseSecant">
+                            Método de la Secante
+                        </button>
+                    </h2>
+                    <div id="collapseSecant" class="accordion-collapse collapse" aria-labelledby="headingSecant" data-bs-parent="#methodsAccordion">
+                        <div class="accordion-body">
+                            <p>El método de la Secante es una mejora del método de Newton-Raphson que no requiere el cálculo explícito de la derivada. En su lugar, la derivada se aproxima utilizando la pendiente de la línea secante que conecta dos puntos anteriores en la función.</p>
+                            <p>Requiere dos estimaciones iniciales, $x_0$ y $x_1$. Las aproximaciones sucesivas se calculan con la fórmula:</p>
+                            <p class="math-equation">$$x_{i+1} = x_i - f(x_i) \frac{x_i - x_{i-1}}{f(x_i) - f(x_{i-1})}$$</p>
+                            <p>Su tasa de convergencia es superlineal, lo que lo hace más rápido que la bisección pero generalmente más lento que Newton-Raphson. Al igual que Newton, es un método abierto y no siempre garantiza la convergencia.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="accordion-item">
+                    <h2 class="accordion-header" id="headingFalsePosition">
+                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseFalsePosition" aria-expanded="false" aria-controls="collapseFalsePosition">
+                            Método de Falsa Posición (Regula Falsi)
+                        </button>
+                    </h2>
+                    <div id="collapseFalsePosition" class="accordion-collapse collapse" aria-labelledby="headingFalsePosition" data-bs-parent="#methodsAccordion">
+                        <div class="accordion-body">
+                            <p>El método de Falsa Posición, también conocido como Regula Falsi, es un método de intervalo que combina ideas de la bisección y la secante. Al igual que la bisección, requiere un intervalo inicial $[a, b]$ donde $f(a)$ y $f(b)$ tienen signos opuestos.</p>
+                            <p>En lugar de dividir el intervalo por la mitad, este método estima la raíz trazando una línea recta (secante) entre los puntos $(a, f(a))$ y $(b, f(b))$, y encontrando el punto donde esta línea cruza el eje $x$. La fórmula para la nueva aproximación $c$ es:</p>
+                            <p class="math-equation">$$c = b - f(b) \frac{b - a}{f(b) - f(a)}$$</p>
+                            <p>Luego, se ajusta el intervalo de manera similar a la bisección. Este método tiende a converger más rápido que la bisección y siempre garantiza la convergencia dentro del intervalo, aunque puede ser muy lento si la función es muy cóncava o convexa en un extremo del intervalo.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <h3 class="mt-4">Tabla Comparativa de Métodos Numéricos (General)</h3>
+            <p>Esta tabla resume las características generales de los métodos numéricos para encontrar raíces de ecuaciones, destacando sus diferencias conceptuales y de rendimiento.</p>
+            <div class="table-responsive">
+                <table class="table table-bordered table-striped mt-3">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Método</th>
+                            <th>Tipo</th>
+                            <th>Derivada Requerida</th>
+                            <th>Número de Puntos Iniciales</th>
+                            <th>Garantía de Convergencia (si el intervalo es válido)</th>
+                            <th>Velocidad de Convergencia (Típica)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Bisección</td>
+                            <td>Intervalo</td>
+                            <td>No</td>
+                            <td>2 (Intervalo [a,b])</td>
+                            <td>Sí</td>
+                            <td>Lenta (lineal)</td>
+                        </tr>
+                        <tr>
+                            <td>Newton-Raphson</td>
+                            <td>Abierto</td>
+                            <td>Sí</td>
+                            <td>1 (Estimación $x_0$)</td>
+                            <td>No</td>
+                            <td>Muy Rápida (cuadrática)</td>
+                        </tr>
+                        <tr>
+                            <td>Secante</td>
+                            <td>Abierto</td>
+                            <td>No (aproximada)</td>
+                            <td>2 (Estimaciones $x_0, x_1$)</td>
+                            <td>No</td>
+                            <td>Rápida (superlineal)</td>
+                        </tr>
+                        <tr>
+                            <td>Falsa Posición</td>
+                            <td>Intervalo</td>
+                            <td>No</td>
+                            <td>2 (Intervalo [a,b])</td>
+                            <td>Sí</td>
+                            <td>Moderada (lineal, más rápida que Bisección)</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            
+        </div>
+
+    
+</div>
+        
+    </div>
+</body>
+
+</html>

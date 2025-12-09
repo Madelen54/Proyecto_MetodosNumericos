@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <title>EJERCICIO 2: Punto de Equilibrio</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="../css/estilo2.css">
+    <script type="text/javascript" id="MathJax-script" async
+        src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js">
+    </script>
+    <script>
+        // Configuración opcional de MathJax (para usar $...$ para ecuaciones inline)
+        MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']]
+            }
+        };
+    </script>
+</head>
+
+<body>
+    <div class="contener">
+        <div class="header">
+            <center>
+                <h1>Punto de Equilibrio del Producto</h1>
+            </center>
+        </div>
+
+        <div class="nav">
+            <center>
+                <nav class="navbar navbar-expand-lg navbar-light bg-light">
+                    <div class="container-fluid">
+                        <a class="navbar-brand" href="../index.html">Inicio</a>
+                        <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+                            data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false"
+                            aria-label="Toggle navigation">
+                            <span class="navbar-toggler-icon"></span>
+                        </button>
+                        <div class="collapse navbar-collapse" id="navbarNav">
+                            <ul class="navbar-nav">
+                                <li class="nav-item">
+                                    <a class="nav-link" href="Ejercicio.html">Ejercicio1</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" href="Ejercicio2.html">Ejercicio2</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" href="Ejercicio3.html">Ejercicio3</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" href="Tablas.html">Tablas</a>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </nav>
+            </center>
+        </div>
+
+        <div class="contenido">
+            <div class="problem-statement-box">
+                <h4>Ejercicio 2: Encontrar el punto de equilibrio para un producto</h4>
+                <p>Una empresa produce y vende un producto con costos totales dados por:</p>
+                <p class="math-equation">$$C(x) = 500 + 20x$$</p>
+                <p>donde $500$ es el costo fijo y $20$ el costo variable por unidad. Los ingresos por ventas están dados por:</p>
+                <p class="math-equation">$$I(x) = 50x - 0.1x^2$$</p>
+                <p>donde el precio disminuye ligeramente al aumentar la cantidad vendida debido a la competencia. Para que la empresa no pierda dinero, debe vender una cantidad $x$ tal que $C(x) = I(x)$. Plantea el problema como la búsqueda de la raíz de:</p>
+                <p class="math-equation">$$f(x) = 0.1x^2 - 30x + 500 = 0$$</p>
+            </div>
+            <form id="inputForm">
+                <label>Tolerancia: <input type="number" step="any" id="tol" value="0.0005" required></label>
+                <p></p>
+                <label>Estimación inicial (x0 para Newton/Secante): <input type="number" id="x0_initial" value="10" required></label>
+                <p></p>
+                <label>Segundo punto inicial (x1 para Secante): <input type="number" id="x1_initial" value="20" required></label>
+            </form>
+
+            <button onclick="resolver('bisection')">Método de Bisección</button>
+            <button onclick="resolver('newton')">Método de Newton-Raphson</button>
+            <button onclick="resolver('secant')">Método de la Secante</button>
+            <button onclick="resolver('falsa')">Método de Falsa Posición</button>
+            <div id="resultsTableContainer"></div>
+            <div id="resultado" class="root-found"></div>
+        </div>
+
+        <div class="ads">
+            <canvas id="chart"></canvas>
+        </div>
+
+        <div class="fooder">
+            <center>
+                <p>&copy; 2025 Cálculos de Punto de Equilibrio</p>
+            </center>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
+        crossorigin="anonymous"></script>
+
+    <script>
+        let myChart; // Global variable for Chart.js instance
+
+        // --- NEW f(x) and f_prime(x) for Ejercicio 2 ---
+        function f(x) {
+            return 0.1 * x * x - 30 * x + 500;
+        }
+
+        function f_prime(x) {
+            // Derivative of f(x) = 0.1x^2 - 30x + 500 is f'(x) = 0.2x - 30
+            return 0.2 * x - 30;
+        }
+
+        // Function to initialize or update the chart
+        function updateChart(foundX = null) {
+            const ctx = document.getElementById('chart').getContext('2d');
+
+            const labels = []; // x values
+            const dataPoints = []; // f(x) values
+
+            // Determine a reasonable range for x for this specific function
+            // Roots of 0.1x^2 - 30x + 500 = 0 are roughly x = 1.7 and x = 298.3
+            const xMin = 0; // Start from 0 units
+            const xMax = 350; // Extend beyond the second root
+            const step = (xMax - xMin) / 200; // More points for smoothness
+
+            for (let x = xMin; x <= xMax; x += step) {
+                labels.push(x.toFixed(2)); // Store x value as label
+                dataPoints.push(f(x)); // Store f(x) value
+            }
+
+            // Data for the root marker
+            let rootData = [];
+            if (foundX !== null) {
+                rootData = [{ x: foundX, y: f(foundX) }]; // Point for the found root
+            }
+
+            if (myChart) {
+                myChart.data.labels = labels;
+                myChart.data.datasets[0].data = dataPoints;
+                myChart.data.datasets[1].data = rootData; // Update root marker data
+                myChart.update();
+            } else {
+                myChart = new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: labels,
+                        datasets: [{
+                            label: 'f(x) = 0.1x² - 30x + 500',
+                            data: dataPoints,
+                            borderColor: 'rgb(75, 192, 192)',
+                            backgroundColor: 'rgba(75, 192, 192, 0.2)',
+                            tension: 0.1,
+                            fill: false,
+                            pointRadius: 0
+                        },
+                        {
+                            label: 'Raíz Encontrada',
+                            data: rootData,
+                            borderColor: 'red',
+                            backgroundColor: 'red',
+                            type: 'scatter',
+                            pointRadius: 8,
+                            pointBackgroundColor: 'red',
+                            pointBorderColor: 'black',
+                            pointBorderWidth: 2,
+                            showLine: false
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            x: {
+                                type: 'linear',
+                                title: {
+                                    display: true,
+                                    text: 'x (Cantidad de Unidades)'
+                                }
+                            },
+                            y: {
+                                title: {
+                                    display: true,
+                                    text: 'f(x)'
+                                },
+                                beginAtZero: false
+                            }
+                        },
+                        plugins: {
+                            tooltip: {
+                                callbacks: {
+                                    title: function(context) {
+                                        return `x: ${context[0].label}`;
+                                    },
+                                    label: function(context) {
+                                        let label = context.dataset.label || '';
+                                        if (label) {
+                                            label += ': ';
+                                        }
+                                        if (context.parsed.y !== null) {
+                                            label += context.parsed.y.toFixed(2); // Format y-value with 2 decimals
+                                        }
+                                        return label;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+        }
+
+        function resolver(metodo) {
+            const tol = parseFloat(document.getElementById("tol").value);
+            // Get initial guesses from the new input fields
+            const x0_initial = parseFloat(document.getElementById("x0_initial").value);
+            const x1_initial = parseFloat(document.getElementById("x1_initial").value);
+
+
+            let result = "";
+            let tableHtml = `
+                <table>
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>x</th>
+                            <th>f(x)</th>
+                            <th>f'(x)</th>
+                            <th>e</th>
+                            <th>tolerancia</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+            `;
+            let finalX = null; // Renamed from finalK to finalX for clarity
+
+            // Clear previous results
+            document.getElementById("resultsTableContainer").innerHTML = "";
+            document.getElementById("resultado").innerText = "";
+
+            if (metodo === "bisection") {
+                // For bisection, we need a valid interval [a, b] where f(a) and f(b) have opposite signs.
+                // For f(x) = 0.1x^2 - 30x + 500 = 0, the roots are approx x1 = 1.7 and x2 = 298.3
+                // Let's set a suitable default interval for one root (e.g., the smaller one)
+                let a = 0, b = 100; // Initial interval for bisection/falsa position
+                
+                // Adjust interval if f(a) * f(b) >= 0 initially, to try and find a valid bracket
+                // This might require a more sophisticated root bracketing algorithm for robustness.
+                // For now, we'll check and alert if the default chosen interval doesn't work.
+                let fa = f(a);
+                let fb = f(b);
+
+                // If the default interval doesn't bracket a root, try another common range
+                if (fa * fb >= 0) {
+                    a = 200; // Try to bracket the second root
+                    b = 350;
+                    fa = f(a);
+                    fb = f(b);
+                }
+
+                if (fa * fb >= 0) {
+                    alert("El método de bisección/falsa posición requiere que f(a) y f(b) tengan signos opuestos. Por favor, ajuste el rango inicial [a, b] o verifique la función.");
+                    document.getElementById("resultsTableContainer").innerHTML = "";
+                    document.getElementById("resultado").innerText = "Error: Intervalo inicial inválido para Bisección/Falsa Posición. Intente con a=1, b=5 o a=290, b=300.";
+                    return;
+                }
+
+                let c = 0;
+                for (let i = 0; i < 100; i++) {
+                    c = (a + b) / 2;
+                    const fc = f(c);
+                    const error = Math.abs(fc);
+                    
+                    tableHtml += `
+                        <tr>
+                            <td>${i}</td>
+                            <td>${c.toFixed(7)}</td>
+                            <td>${fc.toExponential(3)}</td>
+                            <td>-</td>
+                            <td>${error.toExponential(3)}</td>
+                            <td>${tol.toFixed(7)}</td>
+                        </tr>
+                    `;
+
+                    if (error < tol) {
+                        finalX = c;
+                        break;
+                    }
+                    if (f(a) * fc < 0) {
+                        b = c;
+                    } else {
+                        a = c;
+                    }
+                    if (i === 99) {
+                        console.warn("El método de bisección no convergió en 100 iteraciones.");
+                        finalX = c;
+                    }
+                }
+                result = `x ≈ ${finalX.toFixed(6)}`;
+
+            } else if (metodo === "newton") {
+                let x = x0_initial; // Use the user's initial guess
+                for (let i = 0; i < 100; i++) {
+                    let fx = f(x);
+                    let fpx = f_prime(x);
+                    let error = 0;
+
+                    if (Math.abs(fpx) < 1e-10) {
+                        result = "Derivada muy cercana a cero. El método de Newton-Raphson podría no converger.";
+                        break;
+                    }
+                    
+                    let x_new = x - fx / fpx;
+                    error = Math.abs(x_new - x);
+                    
+                    tableHtml += `
+                        <tr>
+                            <td>${i}</td>
+                            <td>${x.toFixed(7)}</td>
+                            <td>${fx.toExponential(3)}</td>
+                            <td>${fpx.toFixed(7)}</td>
+                            <td>${error.toExponential(3)}</td>
+                            <td>${tol.toFixed(7)}</td>
+                        </tr>
+                    `;
+
+                    if (error < tol) {
+                        finalX = x_new;
+                        break;
+                    }
+                    x = x_new;
+                    if (i === 99) {
+                        console.warn("El método de Newton-Raphson no convergió en 100 iteraciones.");
+                        finalX = x;
+                    }
+                }
+                result = `x ≈ ${finalX.toFixed(6)}`;
+
+            } else if (metodo === "secant") {
+                let x0 = x0_initial, x1 = x1_initial; // Use user's initial guesses
+                let error = 0;
+
+                for (let i = 0; i < 100; i++) {
+                    let fx0 = f(x0);
+                    let fx1 = f(x1);
+                    
+                    if (Math.abs(fx1 - fx0) < 1e-10) {
+                        result = "Valores f(x0) y f(x1) muy cercanos. El método de la secante podría no converger.";
+                        break;
+                    }
+                    
+                    let x_new = x1 - fx1 * (x1 - x0) / (fx1 - fx0);
+                    error = Math.abs(x_new - x1);
+                    
+                    tableHtml += `
+                        <tr>
+                            <td>${i}</td>
+                            <td>${x1.toFixed(7)}</td>
+                            <td>${fx1.toExponential(3)}</td>
+                            <td>-</td>
+                            <td>${error.toExponential(3)}</td>
+                            <td>${tol.toFixed(7)}</td>
+                        </tr>
+                    `;
+
+                    if (error < tol) {
+                        finalX = x_new;
+                        break;
+                    }
+                    x0 = x1;
+                    x1 = x_new;
+                    if (i === 99) {
+                        console.warn("El método de la secante no convergió en 100 iteraciones.");
+                        finalX = x1;
+                    }
+                }
+                result = `x ≈ ${finalX.toFixed(6)}`;
+
+            } else if (metodo === "falsa") {
+                // For falsa position, similar to bisection, need a valid interval [a, b]
+                // Default interval for one root
+                let a = 0, b = 100;
+                let fa = f(a);
+                let fb = f(b);
+
+                // Adjust interval if f(a) * f(b) >= 0
+                if (fa * fb >= 0) {
+                    a = 200; // Try to bracket the second root
+                    b = 350;
+                    fa = f(a);
+                    fb = f(b);
+                }
+
+                if (fa * fb >= 0) {
+                     alert("El método de bisección/falsa posición requiere que f(a) y f(b) tengan signos opuestos. Por favor, ajuste el rango inicial [a, b] o verifique la función.");
+                     document.getElementById("resultsTableContainer").innerHTML = "";
+                     document.getElementById("resultado").innerText = "Error: Intervalo inicial inválido para Bisección/Falsa Posición. Intente con a=1, b=5 o a=290, b=300.";
+                     return;
+                }
+
+                let c = 0;
+                for (let i = 0; i < 100; i++) {
+                    fa = f(a); // Recalculate fa and fb inside loop for false position
+                    fb = f(b);
+
+                    if (Math.abs(fb - fa) < 1e-10) {
+                         console.warn("Denominador muy pequeño en Falsa Posición. Posible estancamiento.");
+                         finalX = c;
+                         break;
+                    }
+                    c = b - fb * (b - a) / (fb - fa);
+                    const fc = f(c);
+                    const error = Math.abs(fc);
+
+                    tableHtml += `
+                        <tr>
+                            <td>${i}</td>
+                            <td>${c.toFixed(7)}</td>
+                            <td>${fc.toExponential(3)}</td>
+                            <td>-</td>
+                            <td>${error.toExponential(3)}</td>
+                            <td>${tol.toFixed(7)}</td>
+                        </tr>
+                    `;
+
+                    if (error < tol) {
+                        finalX = c;
+                        break;
+                    }
+                    if (f(a) * fc < 0) {
+                        b = c;
+                    } else {
+                        a = c;
+                    }
+                    if (i === 99) {
+                        console.warn("El método de falsa posición no convergió en 100 iteraciones.");
+                        finalX = c;
+                    }
+                }
+                result = `x ≈ ${finalX.toFixed(6)}`;
+            }
+
+            tableHtml += `
+                    </tbody>
+                </table>
+            `;
+
+            document.getElementById("resultsTableContainer").innerHTML = tableHtml;
+            if (finalX !== null) {
+                document.getElementById("resultado").innerText = `Raíz encontrada: ${result}`;
+            } else {
+                document.getElementById("resultado").innerText = `No se encontró una raíz dentro de la tolerancia. ${result}`;
+            }
+
+            // Call updateChart to render the function and mark the found root
+            // Note: updateChart now only takes foundX, as f(x) is fixed.
+            updateChart(finalX);
+        }
+
+        // Initialize the chart with default values when the page loads
+        document.addEventListener('DOMContentLoaded', () => {
+            updateChart(); // No parameters needed for initial chart, as f(x) is fixed
+        });
+    </script>
+</body>
+
+</html>

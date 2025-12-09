@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <title>EJERCICIO 3: Tiempo de Caída</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="../css/pas.css">
+    <script type="text/javascript" id="MathJax-script" async
+        src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js">
+    </script>
+    <script>
+        // Configuración opcional de MathJax (para usar $...$ para ecuaciones inline)
+        MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']]
+            }
+        };
+    </script>
+</head>
+
+<body>
+    <div class="contener">
+        <div class="header">
+            <center>
+                <h1>Raíces de Ecuaciones: Tiempo de Caída de un Objeto</h1>
+            </center>
+        </div>
+
+        <div class="nav">
+            <center>
+                <nav class="navbar navbar-expand-lg navbar-light bg-light">
+                    <div class="container-fluid">
+                        <a class="navbar-brand" href="../index.html">Inicio</a>
+                        <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+                            data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false"
+                            aria-label="Toggle navigation">
+                            <span class="navbar-toggler-icon"></span>
+                        </button>
+                        <div class="collapse navbar-collapse" id="navbarNav">
+                            <ul class="navbar-nav">
+                                <li class="nav-item">
+                                    <a class="nav-link" href="Ejercicio.html">Ejercicio1</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" href="Ejercicio2.html">Ejercicio2</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" href="Ejercicio3.html">Ejercicio3</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" href="Tablas.html">Tablas</a>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </nav>
+            </center>
+        </div>
+
+        <div class="contenido">
+            <div class="problem-statement-box">
+                <h2>Ejercicio 3: Tiempo que tarda un objeto en caer al suelo</h2>
+                <p>Un objeto es lanzado verticalmente hacia arriba con velocidad inicial de 40 m/s desde una altura de 10 metros. Su altura $h(t)$ en función del tiempo $t$ (en segundos) está dada por la ecuación del movimiento con gravedad:</p>
+                <p class="math-equation">$$h(t) = -4.9t^2 + 40t + 10$$</p>
+                <p>El objeto golpea el suelo cuando $h(t)=0$.</p>
+                <p>Plantea el problema como encontrar la raíz de:</p>
+                <p class="math-equation">$$f(t) = -4.9t^2 + 40t + 10 = 0$$</p>
+            </div>
+
+            <form id="inputForm">
+                <label>Tolerancia: <input type="number" step="any" id="tol" value="0.0005" required></label>
+                <p></p>
+                <label>Estimación inicial (t0 para Newton/Secante): <input type="number" id="t0_initial" value="8" required></label>
+                <p></p>
+                <label>Segundo punto inicial (t1 para Secante): <input type="number" id="t1_initial" value="9" required></label>
+                <p></p>
+                <label>Inicio del intervalo (a para Bisección/Falsa Posición): <input type="number" id="a_initial" value="8" required></label>
+                <p></p>
+                <label>Fin del intervalo (b para Bisección/Falsa Posición): <input type="number" id="b_initial" value="9" required></label>
+            </form>
+
+            <button onclick="resolver('bisection')">Método de Bisección</button>
+            <button onclick="resolver('newton')">Método de Newton-Raphson</button>
+            <button onclick="resolver('secant')">Método de la Secante</button>
+            <button onclick="resolver('falsa')">Método de Falsa Posición</button>
+            <div id="resultsTableContainer"></div>
+            <div id="resultado" class="root-found"></div>
+        </div>
+
+        <div class="ads">
+            <canvas id="chart"></canvas>
+        </div>
+
+        <div class="fooder">
+            <center>
+                <p>&copy; 2025 Cálculos de Tiempo de Caída</p>
+            </center>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
+        crossorigin="anonymous"></script>
+
+    <script>
+        let myChart; // Global variable for Chart.js instance
+
+        // --- NEW f(t) and f_prime(t) for Ejercicio 3 ---
+        function f(t) {
+            return -4.9 * t * t + 40 * t + 10;
+        }
+
+        function f_prime(t) {
+            // Derivative of f(t) = -4.9t^2 + 40t + 10 is f'(t) = -9.8t + 40
+            return -9.8 * t + 40;
+        }
+
+        // Function to initialize or update the chart
+        function updateChart(foundT = null) {
+            const ctx = document.getElementById('chart').getContext('2d');
+
+            const labels = []; // t values
+            const dataPoints = []; // f(t) values
+
+            // Determine a reasonable range for t for this specific function
+            // The object is launched upwards. h(t)=0 will have two roots, one negative (irrelevant)
+            // and one positive. Max height is at t = -40 / (2 * -4.9) approx 4.08 seconds.
+            // Root should be after 4.08 seconds. Let's plot from 0 to 10 seconds.
+            const tMin = 0;
+            const tMax = 10; // Extend beyond the expected positive root
+            const step = (tMax - tMin) / 100; // 100 points for smoothness
+
+            for (let t = tMin; t <= tMax; t += step) {
+                labels.push(t.toFixed(2)); // Store t value as label
+                dataPoints.push(f(t)); // Store f(t) value
+            }
+
+            // Data for the root marker
+            let rootData = [];
+            if (foundT !== null) {
+                rootData = [{ x: foundT, y: f(foundT) }]; // Point for the found root
+            }
+
+            if (myChart) {
+                myChart.data.labels = labels;
+                myChart.data.datasets[0].data = dataPoints;
+                myChart.data.datasets[1].data = rootData; // Update root marker data
+                myChart.update();
+            } else {
+                myChart = new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: labels,
+                        datasets: [{
+                            label: 'h(t) = -4.9t² + 40t + 10',
+                            data: dataPoints,
+                            borderColor: 'rgb(75, 192, 192)',
+                            backgroundColor: 'rgba(75, 192, 192, 0.2)',
+                            tension: 0.1,
+                            fill: false,
+                            pointRadius: 0
+                        },
+                        {
+                            label: 'Raíz Encontrada',
+                            data: rootData,
+                            borderColor: 'red',
+                            backgroundColor: 'red',
+                            type: 'scatter',
+                            pointRadius: 8,
+                            pointBackgroundColor: 'red',
+                            pointBorderColor: 'black',
+                            pointBorderWidth: 2,
+                            showLine: false
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            x: {
+                                type: 'linear',
+                                title: {
+                                    display: true,
+                                    text: 't (Tiempo en Segundos)'
+                                },
+                                min: tMin, // Ensure x-axis starts from 0 or close to it
+                                max: tMax
+                            },
+                            y: {
+                                title: {
+                                    display: true,
+                                    text: 'h(t) (Altura en Metros)'
+                                },
+                                beginAtZero: false
+                            }
+                        },
+                        plugins: {
+                            tooltip: {
+                                callbacks: {
+                                    title: function(context) {
+                                        return `Tiempo: ${context[0].label}s`;
+                                    },
+                                    label: function(context) {
+                                        let label = context.dataset.label || '';
+                                        if (label) {
+                                            label += ': ';
+                                        }
+                                        if (context.parsed.y !== null) {
+                                            label += `${context.parsed.y.toFixed(2)}m`; // Format y-value with 2 decimals and 'm'
+                                        }
+                                        return label;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+        }
+
+        function resolver(metodo) {
+            const tol = parseFloat(document.getElementById("tol").value);
+            // Get initial guesses from the new input fields (using t0/t1 for clarity)
+            const t0_initial = parseFloat(document.getElementById("t0_initial").value);
+            const t1_initial = parseFloat(document.getElementById("t1_initial").value);
+            // Get interval bounds for Bisection/False Position
+            const a_initial = parseFloat(document.getElementById("a_initial").value);
+            const b_initial = parseFloat(document.getElementById("b_initial").value);
+
+
+            let result = "";
+            let tableHtml = `
+                <table>
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>t</th>
+                            <th>f(t)</th>`;
+            // Conditionally add f'(t) header based on method
+            if (metodo === "newton") {
+                tableHtml += `<th>f'(t)</th>`;
+            }
+            tableHtml += `
+                            <th>e</th>
+                            <th>tolerancia</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+            `;
+            let finalT = null; // Renamed from finalX to finalT for clarity
+
+            // Clear previous results
+            document.getElementById("resultsTableContainer").innerHTML = "";
+            document.getElementById("resultado").innerText = "";
+
+            // Input validation for t values (time cannot be negative)
+            if (t0_initial < 0 || t1_initial < 0 || a_initial < 0 || b_initial < 0) {
+                 alert("El tiempo no puede ser negativo. Por favor, ingrese valores positivos para las estimaciones iniciales y el intervalo.");
+                 document.getElementById("resultsTableContainer").innerHTML = "";
+                 document.getElementById("resultado").innerText = "Error: El tiempo debe ser un valor no negativo.";
+                 return;
+            }
+
+
+            if (metodo === "bisection") {
+                let a = a_initial; // Use user-provided interval
+                let b = b_initial;
+                
+                let fa = f(a);
+                let fb = f(b);
+
+                // If the default interval doesn't bracket a root, alert the user.
+                if (fa * fb >= 0) {
+                    alert("El método de bisección requiere que f(a) y f(b) tengan signos opuestos. Por favor, ajuste el rango inicial [a, b] o verifique la función. Un buen rango inicial podría ser a=8, b=9.");
+                    document.getElementById("resultsTableContainer").innerHTML = "";
+                    document.getElementById("resultado").innerText = "Error: Intervalo inicial inválido para Bisección. Intente con a=8, b=9.";
+                    return;
+                }
+
+                let c = 0;
+                for (let i = 0; i < 100; i++) {
+                    c = (a + b) / 2;
+                    const fc = f(c);
+                    const error = Math.abs(fc); // Error is f(c) for bracketing methods
+                    
+                    tableHtml += `
+                        <tr>
+                            <td>${i}</td>
+                            <td>${c.toFixed(7)}</td>
+                            <td>${fc.toExponential(3)}</td>
+                            <td>${error.toExponential(3)}</td>
+                            <td>${tol.toFixed(7)}</td>
+                        </tr>
+                    `;
+
+                    if (error < tol) {
+                        finalT = c;
+                        break;
+                    }
+                    if (f(a) * fc < 0) {
+                        b = c;
+                    } else {
+                        a = c;
+                    }
+                    if (i === 99) {
+                        console.warn("El método de bisección no convergió en 100 iteraciones.");
+                        finalT = c;
+                    }
+                }
+                result = `t ≈ ${finalT.toFixed(6)} segundos`;
+
+            } else if (metodo === "newton") {
+                let t = t0_initial; // Use the user's initial guess
+                for (let i = 0; i < 100; i++) {
+                    let ft = f(t);
+                    let fpt = f_prime(t);
+                    let error = 0;
+
+                    if (Math.abs(fpt) < 1e-10) {
+                        result = "Derivada muy cercana a cero. El método de Newton-Raphson podría no converger.";
+                        break;
+                    }
+                    
+                    let t_new = t - ft / fpt;
+                    error = Math.abs(t_new - t); // Error is |x_k+1 - x_k| for open methods
+                    
+                    tableHtml += `
+                        <tr>
+                            <td>${i}</td>
+                            <td>${t.toFixed(7)}</td>
+                            <td>${ft.toExponential(3)}</td>
+                            <td>${fpt.toFixed(7)}</td>
+                            <td>${error.toExponential(3)}</td>
+                            <td>${tol.toFixed(7)}</td>
+                        </tr>
+                    `;
+
+                    if (error < tol) {
+                        finalT = t_new;
+                        break;
+                    }
+                    t = t_new;
+                    if (i === 99) {
+                        console.warn("El método de Newton-Raphson no convergió en 100 iteraciones.");
+                        finalT = t;
+                    }
+                }
+                result = `t ≈ ${finalT.toFixed(6)} segundos`;
+
+            } else if (metodo === "secant") {
+                let t0 = t0_initial, t1 = t1_initial; // Use user's initial guesses
+                let error = 0;
+
+                for (let i = 0; i < 100; i++) {
+                    let ft0 = f(t0);
+                    let ft1 = f(t1);
+                    
+                    if (Math.abs(ft1 - ft0) < 1e-10) {
+                        result = "Valores f(t0) y f(t1) muy cercanos. El método de la secante podría no converger.";
+                        break;
+                    }
+                    
+                    let t_new = t1 - ft1 * (t1 - t0) / (ft1 - ft0);
+                    error = Math.abs(t_new - t1); // Error is |x_k+1 - x_k| for open methods
+                    
+                    tableHtml += `
+                        <tr>
+                            <td>${i}</td>
+                            <td>${t1.toFixed(7)}</td>
+                            <td>${ft1.toExponential(3)}</td>
+                            <td>-</td> <td>${error.toExponential(3)}</td>
+                            <td>${tol.toFixed(7)}</td>
+                        </tr>
+                    `;
+
+                    if (error < tol) {
+                        finalT = t_new;
+                        break;
+                    }
+                    t0 = t1;
+                    t1 = t_new;
+                    if (i === 99) {
+                        console.warn("El método de la secante no convergió en 100 iteraciones.");
+                        finalT = t1;
+                    }
+                }
+                result = `t ≈ ${finalT.toFixed(6)} segundos`;
+
+            } else if (metodo === "falsa") {
+                let a = a_initial; // Use user-provided interval
+                let b = b_initial;
+                let c = 0;
+                let fa = f(a);
+                let fb = f(b);
+
+                if (fa * fb >= 0) {
+                    alert("El método de falsa posición requiere que f(a) y f(b) tengan signos opuestos. Por favor, ajuste el rango inicial [a, b] o verifique la función. Un buen rango inicial podría ser a=8, b=9.");
+                    document.getElementById("resultsTableContainer").innerHTML = "";
+                    document.getElementById("resultado").innerText = "Error: Intervalo inicial inválido para Falsa Posición. Intente con a=8, b=9.";
+                    return;
+                }
+
+                for (let i = 0; i < 100; i++) {
+                    fa = f(a); // Recalculate fa and fb inside loop for false position
+                    fb = f(b);
+
+                    if (Math.abs(fb - fa) < 1e-10) {
+                        console.warn("Denominador muy pequeño en Falsa Posición. Posible estancamiento.");
+                        finalT = c;
+                        break;
+                    }
+                    c = b - fb * (b - a) / (fb - fa);
+                    const fc = f(c);
+                    const error = Math.abs(fc); // Error is f(c) for bracketing methods
+
+                    tableHtml += `
+                        <tr>
+                            <td>${i}</td>
+                            <td>${c.toFixed(7)}</td>
+                            <td>${fc.toExponential(3)}</td>
+                            <td>-</td> <td>${error.toExponential(3)}</td>
+                            <td>${tol.toFixed(7)}</td>
+                        </tr>
+                    `;
+
+                    if (error < tol) {
+                        finalT = c;
+                        break;
+                    }
+                    if (f(a) * fc < 0) {
+                        b = c;
+                    } else {
+                        a = c;
+                    }
+                    if (i === 99) {
+                        console.warn("El método de falsa posición no convergió en 100 iteraciones.");
+                        finalT = c;
+                    }
+                }
+                result = `t ≈ ${finalT.toFixed(6)} segundos`;
+            }
+
+            tableHtml += `
+                    </tbody>
+                </table>
+            `;
+
+            document.getElementById("resultsTableContainer").innerHTML = tableHtml;
+            if (finalT !== null) {
+                document.getElementById("resultado").innerText = `Raíz encontrada: ${result}`;
+            } else {
+                document.getElementById("resultado").innerText = `No se encontró una raíz dentro de la tolerancia. ${result}`;
+            }
+
+            // Call updateChart to render the function and mark the found root
+            updateChart(finalT);
+        }
+
+        // Initialize the chart with default values when the page loads
+        document.addEventListener('DOMContentLoaded', () => {
+            updateChart(); // No parameters needed for initial chart, as f(t) is fixed
+        });
+    </script>
+</body>
+
+</html>
